@@ -1,0 +1,12 @@
+{
+  "name": "logging-best-practices",
+  "description": "Logging best practices skill for Claude Code.",
+  "owner": { "name": "Adilet Batyrbayev" },
+  "plugins": [
+    {
+      "name": "logging-best-practices",
+      "source": "./",
+      "description": "Structured logging for server-side code: one wide event per request, message, or job, without leaking sensitive data."
+    }
+  ]
+}
