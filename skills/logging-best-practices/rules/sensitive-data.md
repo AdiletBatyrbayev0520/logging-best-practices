@@ -54,3 +54,25 @@ export const logger = pino({
 ```
 
 In pino, `*.email` matches one level of nesting only, and redaction does not inspect the text of string values. It supplements the allowlist and does not replace it.
+
+### Make Objects Safe by Default
+
+Someone will eventually log a whole object. Define its safe form once, so that only the listed fields come out even then. In pino, use serializers:
+
+```typescript
+export const logger = pino({
+  serializers: {
+    user: (u) => ({ id: u.id, subscription: u.subscription }),
+  },
+});
+
+logger.info({ user });  // only id and subscription are written
+```
+
+Pino serializers match top-level keys only. Other languages have equivalents, such as `LogValuer` in Go's `slog`. If services use several languages, add a shared redaction step in the pipeline (for example the OpenTelemetry Collector) as a last line of defense.
+
+### Protect the Logs Themselves
+
+- Restrict access to people who need it, and keep an audit trail of access
+- Encrypt logs in transit and at rest
+- Check how a third-party provider stores, accesses, and disposes of them

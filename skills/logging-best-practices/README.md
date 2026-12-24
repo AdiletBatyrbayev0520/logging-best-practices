@@ -32,6 +32,7 @@ logging-best-practices/
     ├── reliability.md    # Logging never fails a request; archive events (HIGH)
     ├── sampling.md       # Tail sampling that keeps errors and slow requests (HIGH)
     ├── operations.md     # Centralization, alerts, retention, documentation (MEDIUM)
+    ├── performance.md    # Overhead, load testing, rotation (MEDIUM)
     └── pitfalls.md       # Common mistakes (MEDIUM)
 ```
 
@@ -44,7 +45,8 @@ logging-best-practices/
 5. **Reliable Emission** (HIGH) - Logging never fails a request; archive events
 6. **Sampling** (HIGH) - Tail sampling that keeps errors and slow requests
 7. **Operating Logs** (MEDIUM) - Centralization, alerts, retention, documentation
-8. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
+8. **Logging Performance** (MEDIUM) - Overhead, load testing, rotation
+9. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
 
 ## Reference
 

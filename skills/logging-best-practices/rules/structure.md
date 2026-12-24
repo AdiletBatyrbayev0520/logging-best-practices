@@ -181,14 +181,24 @@ Treat the schema as a contract. Dashboards, alerts, and people's habits depend o
 
 For a new schema, start from the OpenTelemetry semantic conventions (`service.name`, `http.request.method`, `http.response.status_code`) rather than inventing names, so libraries and vendor tools understand them. In an existing codebase, consistency wins: keep its convention (the examples here use `snake_case`) and map names in the collector if needed. Keep types consistent too: a `user_id` that is a number in one service and a string in another breaks queries.
 
-### Simplify Log Levels
+### Use Log Levels Consistently
 
-Limit yourself to two log levels: `info` and `error`. The distinction between debug, trace, warn, info, notice, and critical creates confusion without adding value.
+Wide events use two levels:
 
-- **INFO**: Wide events for successful requests and client errors (4xx)
-- **ERROR**: Wide events for server failures (5xx) and other unexpected failures
+- **INFO**: successful requests and client errors (4xx)
+- **ERROR**: server failures (5xx) and other failed operations
 
-If you find yourself wanting debug logs, add that context to your wide event instead.
+Use the other levels only for lines that are not a request's wide event:
+
+- **WARN**: abnormal but handled, and likely to need attention (fallback used, pool nearly exhausted)
+- **FATAL**: the process cannot continue and is about to exit
+- **DEBUG**: extra detail for an investigation, off in production by default
+
+If information about a request is worth keeping, add it to the wide event instead of a debug line. Make the level changeable without a redeploy, and restore it after the investigation:
+
+```typescript
+logger.level = 'debug';  // e.g. from an authenticated admin endpoint or a config watcher
+```
 
 ### Never Log Unstructured Strings
 

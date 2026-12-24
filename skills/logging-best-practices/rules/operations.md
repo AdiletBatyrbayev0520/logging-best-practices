@@ -31,3 +31,11 @@ Keep one page next to the code covering:
 - What each log level means
 - Which fields are sensitive and how they are handled
 - Retention per category, and where logs are searched
+
+### Use Metrics for Monitoring
+
+Use metrics for continuous signals (request rate, error rate, latency) and the alerts built on them: they are cheap and are not distorted by sampling. Use wide events to find out *why* a metric moved. Do not log values that are only ever read as a trend.
+
+### Review Regularly
+
+Tie logging to the goals of the service, and revisit it: remove events nobody queries and add the fields that were missing in recent incidents.

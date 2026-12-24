@@ -4,12 +4,12 @@ description: Use when writing or reviewing logging in server-side request/respon
 license: MIT
 metadata:
   author: boristane
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.4.0
+Version: 1.5.0
 
 ## Purpose
 
@@ -88,7 +88,7 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 
 - Use JSON format consistently
 - Maintain consistent field names across services
-- Simplify to two log levels: `info` and `error`; emit 5xx events at `error`
+- Emit wide events at `info`, or at `error` for 5xx; use `warn`, `fatal`, and `debug` only for lines outside a request's wide event
 - Pass the event object to the logger, never `JSON.stringify(event)`
 - Never log unstructured strings
 
@@ -123,13 +123,15 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Allowlist fields, never spread whole objects
 - Never log secrets, direct identifiers, or user content
 - Configure logger redaction as a backstop
+- Define safe serializers so logging a whole object cannot leak
+- Restrict access to logs and encrypt them
 
 ### Structure (`rules/structure.md`)
 - Use a single logger throughout the codebase
 - Use middleware for consistent wide events
 - Use JSON format
 - Maintain consistent schema
-- Simplify to info and error levels
+- Wide events use info and error; other levels are for non-request lines
 - Never log unstructured strings
 - Treat field names as a contract: add freely, rename only with a migration
 - For new schemas, start from OpenTelemetry semantic conventions; keep field types consistent
@@ -149,6 +151,11 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Alert on errors, specific conditions, and silence
 - Set retention per category and automate deletion
 - Document fields, levels, and sensitive-data handling
+- Use metrics for trends and alerts, events for the cause
+
+### Logging Performance (`rules/performance.md`)
+- Load-test with production logging enabled
+- Rotate log files and limit repeated errors during storms
 
 ### Common Pitfalls (`rules/pitfalls.md`)
 - Avoid multiple log lines per request
@@ -160,3 +167,4 @@ References:
 - [Observability Wide Events 101](https://boristane.com/blog/observability-wide-events-101/)
 - [Stripe - Canonical Log Lines](https://stripe.com/blog/canonical-log-lines)
 - [Honeycomb - Engineer's Checklist: Logging Best Practices](https://www.honeycomb.io/blog/engineers-checklist-logging-best-practices)
+- [Better Stack - Logging Best Practices](https://betterstack.com/community/guides/logging/logging-best-practices/)
