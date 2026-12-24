@@ -129,3 +129,22 @@ wideEvent.trace_id = span?.spanContext().traceId;  // if you also emit a log eve
 ### Store Events Where They Can Be Queried
 
 High-cardinality fields are slow and costly in systems built for string search, but cheap in columnar stores such as ClickHouse or BigQuery. If a backend charges per unique value, change the backend or the indexing, not the event.
+
+### Keep Correlation Across Async Boundaries
+
+HTTP instrumentation propagates the W3C `traceparent` header, but context is often lost at queues, batch jobs, and webhooks. Put an ID in the message payload as well:
+
+```typescript
+await queue.send({ ...job, correlation_id: wideEvent.request_id });
+
+// Consumer
+wideEvent.correlation_id = message.correlation_id;
+```
+
+At the edge, reuse an incoming request ID only if it is well formed (length and character set). Otherwise generate a new one: the header is untrusted input.
+
+### When a Separate Line Is Right
+
+One event per request is the default, not a ban on every other line. Emit a separate line when the wide event cannot do the job:
+
+- **The process may die first.** `finally` does not run on an out-of-memory kill or `SIGKILL`. For work that can crash the process, also log a small start event with the same `request_id`; a start without an end identifies the victim

@@ -43,3 +43,22 @@ Wide events are compact enough to keep long after verbose logs are deleted. For 
 - Send them asynchronously, through a stream or a log shipper, never in the request path
 - Load them in batches into object storage or a SQL warehouse
 - Apply the same sensitive-data rules: an archive lives longer and has more readers
+
+### Buffered Logging Needs a Flush
+
+Synchronous logging ties request latency to the log destination. Asynchronous logging removes that, but a crash loses whatever is still in the buffer.
+
+```typescript
+const destination = pino.destination({ sync: false, minLength: 4096 });
+export const logger = pino({ level: 'info' }, destination);
+
+process.on('SIGTERM', () => {
+  server.close(() => {
+    destination.flushSync();  // after in-flight requests have emitted their events
+    process.exit(0);
+  });
+});
+```
+
+- Use async on hot paths only, and always flush on shutdown
+- Write audit events synchronously; consider the same for `error` and `fatal`

@@ -47,3 +47,11 @@ Policies drift. Periodically check who can still read the logs, whether old data
 ### Share the Practice
 
 Include logging in code review: does a new endpoint enrich the wide event, and does it follow the schema and the sensitive-data rules?
+
+### Reduce Alert Noise
+
+Alert when the error rate rises above its normal baseline, not on every error line. For each event, ask whether it should page someone, can wait until working hours, or is only context, and choose the level accordingly.
+
+### Define Retention in Code
+
+Vendor defaults differ, from weeks to forever. Set retention in infrastructure as code, and check the regulations that apply: PCI DSS, for example, requires 12 months of audit history with the latest three months immediately available.

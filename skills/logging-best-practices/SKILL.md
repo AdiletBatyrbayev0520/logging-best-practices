@@ -4,12 +4,12 @@ description: Use when writing or reviewing logging in server-side request/respon
 license: MIT
 metadata:
   author: boristane
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.6.0
+Version: 1.7.0
 
 ## Purpose
 
@@ -110,6 +110,8 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Connect events with request ID
 - Emit at request completion in finally block
 - With OpenTelemetry, enrich the active span and record `trace_id`
+- Carry a correlation ID in queue messages and job payloads
+- For work that can crash the process, also log a start event
 
 ### Context (`rules/context.md`)
 - Support high cardinality fields (user_id, request_id)
@@ -135,11 +137,13 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Never log unstructured strings
 - Treat field names as a contract: add freely, rename only with a migration
 - For new schemas, start from OpenTelemetry semantic conventions; keep field types consistent
+- Keep messages constant, timestamps in UTC, and container logs on stdout
 
 ### Reliable Emission (`rules/reliability.md`)
 - Wrap emission in its own error handler
 - Alert when emission fails
 - Archive events asynchronously, outside the request path
+- Flush buffered logs on shutdown
 
 ### Sampling (`rules/sampling.md`)
 - Decide after the request completes, not at random up front
@@ -164,6 +168,8 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Avoid multiple log lines per request
 - Design for unknown unknowns
 - Always propagate request IDs across services
+- Log an error once, where it is handled
+- Do not store successful health checks
 
 References:
 - [Logging Sucks](https://loggingsucks.com)
@@ -172,3 +178,4 @@ References:
 - [Honeycomb - Engineer's Checklist: Logging Best Practices](https://www.honeycomb.io/blog/engineers-checklist-logging-best-practices)
 - [Better Stack - Logging Best Practices](https://betterstack.com/community/guides/logging/logging-best-practices/)
 - [Sematext - 14 Dos and Don'ts for Better Logging](https://sematext.com/blog/best-logging-practices-14-dos-and-donts-for-better-logging/)
+- [Coralogix - Application Logging Best Practices](https://coralogix.com/guides/application-performance-monitoring/application-logging-best-practices/)

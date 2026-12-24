@@ -116,3 +116,11 @@ Without request IDs propagated across services, you cannot trace a request's jou
 
 // Query: WHERE request_id = 'req_abc' shows the full flow
 ```
+
+### Pitfall 4: Logging the Same Error at Every Layer
+
+Catch, log, and rethrow at each layer turns one failure into several error lines and inflates alert counts. Log an error once, where it is handled. For a request, that is the wide event.
+
+### Pitfall 5: Storing Health Checks
+
+Probes can outnumber real traffic and say almost nothing. Skip successful health checks in the middleware, or count them as a metric. Keep the failures.

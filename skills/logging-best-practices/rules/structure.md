@@ -212,3 +212,19 @@ wideEvent.payment = { error: { message: error.message } };
 ```
 
 If you're tempted to write `console.log('something happened')`, ask: "What fields would make this queryable?" Then add those fields to your wide event instead.
+
+### Keep Messages Constant
+
+If an event has a message, make it a fixed string and put the variables in fields. Constant messages can be grouped and counted.
+
+```typescript
+logger.warn({ provider: 'stripe', attempt: 3 }, 'payment provider retry');  // not `retry 3 for stripe`
+```
+
+### Use Precise Timestamps
+
+Record event time at the source, in UTC, with at least millisecond precision. Collectors add their own receive time; do not use it for ordering, since buffering reorders events during incidents.
+
+### Log to stdout in Containers
+
+Write to stdout and let the platform collect it. Files inside a container need rotation and shipping, and disappear with the container.

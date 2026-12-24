@@ -76,3 +76,7 @@ Pino serializers match top-level keys only. Other languages have equivalents, su
 - Restrict access to people who need it, and keep an audit trail of access
 - Encrypt logs in transit and at rest
 - Check how a third-party provider stores, accesses, and disposes of them
+
+### Treat Logged Input as Untrusted
+
+User-controlled strings containing line breaks can forge log entries in plain-text logs. JSON encoding escapes them, which is another reason never to concatenate input into a message. Limit the length of logged input, and escape it again wherever logs are displayed as HTML.
