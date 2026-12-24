@@ -4,12 +4,12 @@ description: Use when writing or reviewing logging in server-side request/respon
 license: MIT
 metadata:
   author: boristane
-  version: "1.7.0"
+  version: "1.8.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.7.0
+Version: 1.8.0
 
 ## Purpose
 
@@ -164,6 +164,12 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Rotate log files and limit repeated errors during storms
 - Monitor log volume, dropped events, and logging time
 
+### What to Log (`rules/what-to-log.md`)
+- Record why a code path was chosen
+- Record counts and skip reasons for multi-step work
+- Emit audit events separately and never sample them
+- Remove temporary investigation logs
+
 ### Common Pitfalls (`rules/pitfalls.md`)
 - Avoid multiple log lines per request
 - Design for unknown unknowns
@@ -179,3 +185,4 @@ References:
 - [Better Stack - Logging Best Practices](https://betterstack.com/community/guides/logging/logging-best-practices/)
 - [Sematext - 14 Dos and Don'ts for Better Logging](https://sematext.com/blog/best-logging-practices-14-dos-and-donts-for-better-logging/)
 - [Coralogix - Application Logging Best Practices](https://coralogix.com/guides/application-performance-monitoring/application-logging-best-practices/)
+- [Sentry - Logging Best Practices](https://blog.sentry.io/logging-best-practices/)

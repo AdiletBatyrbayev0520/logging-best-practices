@@ -148,3 +148,4 @@ At the edge, reuse an incoming request ID only if it is well formed (length and 
 One event per request is the default, not a ban on every other line. Emit a separate line when the wide event cannot do the job:
 
 - **The process may die first.** `finally` does not run on an out-of-memory kill or `SIGKILL`. For work that can crash the process, also log a small start event with the same `request_id`; a start without an end identifies the victim
+- **Audit events** have different readers, retention, and guarantees (see `what-to-log.md`)
