@@ -46,8 +46,9 @@ This says that an enterprise customer cannot place a $2,499 order while a new fl
   wideEvent.import = { received: 120, created: 97, skipped_missing_name: 3, skipped_duplicate: 20 };
   ```
 
-- **Where time went**: database time and query count, latency of external calls
-- **Limits and auth**: authentication method, key ID (never the key), rate-limit state
+- **Rejections**: why a login, token, or input was refused (`wrong_password`, names of invalid fields), never the submitted values
+- **Limits and auth**, where they exist: authentication method, key ID (never the key), rate-limit state
+- **Where time went** (optional): latency of external calls, database time and query count. Add these where a hook or an existing measurement provides them, not by wrapping the driver
 
 ## Errors and Retries
 

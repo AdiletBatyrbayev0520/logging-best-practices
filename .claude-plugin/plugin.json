@@ -1,7 +1,7 @@
 {
   "name": "logging-best-practices",
   "description": "Structured logging for server-side code: one wide event per request, message, or job, without leaking sensitive data.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": { "name": "Adilet Batyrbayev" },
   "license": "MIT",
   "keywords": ["logging", "observability", "wide-events", "structured-logging", "canonical-log-lines"]

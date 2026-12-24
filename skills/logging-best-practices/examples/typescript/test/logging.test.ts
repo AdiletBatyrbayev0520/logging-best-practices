@@ -38,6 +38,10 @@ test('sensitive values do not reach the output', () => {
   assert.ok(!run.stdout.includes('secret'));
 });
 
+test('a request that hangs leaves a warning before its event', () => {
+  assert.deepEqual(byPath('/slow').map((e) => e.level), ['warn', 'info']);
+});
+
 test('successful health checks are skipped', () => {
   assert.equal(byPath('/health').length, 0);
 });

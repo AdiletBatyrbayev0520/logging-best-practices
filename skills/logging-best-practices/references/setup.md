@@ -1,12 +1,13 @@
 # Setup: Logger, Middleware, Levels
 
-Working code: `examples/typescript/src/`.
+Working code: `examples/typescript/src/` and `examples/python/wide_event.py`. File names below refer to the TypeScript version.
 
 ## One Logger
 
 Configure one logger at startup and import it everywhere, so format, level, and redaction are set in one place (`logger.ts`).
 
 - Put environment fields (service, version, commit hash, region, instance) in the logger's base config. Do not add them in middleware as well, or the keys appear twice in the JSON
+- Some integrations copy the base fields into a child logger, which also duplicates them. `hono-pino` does: with it, leave `base` empty and return the environment fields from pino's `mixin`. Check one real line for repeated keys
 - Output single-line JSON. Pretty-print only in local development
 - Record event time in UTC with millisecond precision, at the source. Receive times added by collectors are wrong for ordering, because buffering reorders events
 - In containers, write to stdout and let the platform collect it. On hosts that write files, rotate them
@@ -24,6 +25,10 @@ The middleware (`middleware.ts`) creates the event, exposes it to handlers, and 
 **Check how the framework reports handler errors.** Some do not rethrow them to middleware. In Hono, `await next()` does not throw when a handler fails: the error is on `c.error`, so a `catch` block alone silently loses it. Verify with a handler that throws.
 
 If the response is streamed, `finally` runs before the stream ends. Emit when the stream closes instead, or the duration and outcome are wrong.
+
+An event written at the end says nothing about a request that never ends. Put timeouts on database and outbound calls, so that a hang becomes a logged failure, and have the middleware write one `warn` line if a request is still running after about 10 seconds.
+
+Turn off the server's own access log if the wide event replaces it. Access lines usually include the query string, which can carry tokens. Also check that the server does not print a second copy of the traceback.
 
 Skip successful health checks. They can outnumber real traffic and say almost nothing; keep the failures.
 

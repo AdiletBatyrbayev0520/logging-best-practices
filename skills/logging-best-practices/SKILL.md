@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: Adilet Batyrbayev
   based-on: https://github.com/boristane/agent-skills
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Logging Best Practices
@@ -29,6 +29,18 @@ app.post('/checkout', async (c) => {
 ## Before You Start
 
 Look at how the project already logs. Keep its logger, field naming convention, and telemetry stack, and apply the rules below within them. Replace or add a logging library only if the user asks for it or there is none.
+
+**Make the smallest change that gives a useful event.** All of this code has to be maintained. Extend the existing logger and middleware instead of adding layers next to them; one middleware plus a few added fields per handler is usually enough.
+
+| Always | Only if asked, or if the project already has a hook for it |
+|---|---|
+| One event with request ID, route, status, duration | Database query counts and timing |
+| Error type, message, and stack for failures | Sampling, audit events, OpenTelemetry attributes |
+| Correct levels, no sensitive data, safe emission | Runtime level switching, async or buffered logging |
+| ID of the affected entity, and the reason for a rejection | Process-wide crash handlers, extra configuration options |
+| A trace of requests that hang | Documentation beyond a few lines |
+
+Do not wrap database drivers, clients, or connections just to fill a field. If an optional item looks valuable, name it in your summary instead of building it.
 
 ## Core Rules
 
@@ -54,9 +66,15 @@ Open only what the task needs:
 | Sampling, cost, alerts, retention, where to store logs | `references/production.md` |
 | Review existing logging code | `references/review-checklist.md` |
 
-Tested TypeScript code (pino, Hono) is in `examples/typescript/src/`. Copy from it when the stack matches; otherwise use it as the reference for behavior and write the equivalent for the project's language and framework.
+Tested code to start from:
+
+- TypeScript (pino, Hono): `examples/typescript/src/`
+- Python (FastAPI or Starlette, standard `logging`): `examples/python/wide_event.py`
+
+Copy and trim when the stack matches. Otherwise use the closest one as the reference for behavior.
 
 ## Before You Finish
 
-- Trigger or trace one success and one failure: each produces exactly one event, and the failure carries its error type and message at `error` level.
+- Trigger one success and one failure: each produces exactly one event, and the failure carries its error type and message at `error` level.
+- If the project has tests, cover three things and stop: a failure is logged with its cause, a secret sent in the request does not appear in the output, and a request produces one event.
 - Read the emitted fields once as an outsider: is anything there that identifies a person or grants access?

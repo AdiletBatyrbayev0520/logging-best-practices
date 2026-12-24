@@ -49,7 +49,9 @@ skills/logging-best-practices/
 │   ├── async-and-tracing.md  queues, batches, correlation, OpenTelemetry
 │   ├── production.md       sampling, storage, alerts
 │   └── review-checklist.md  checks for existing code
-└── examples/typescript/    tested pino and Hono code (npm install && npm test)
+└── examples/
+    ├── typescript/         tested pino and Hono code (npm install && npm test)
+    └── python/             tested FastAPI middleware (pytest)
 ```
 
 ## Credits
