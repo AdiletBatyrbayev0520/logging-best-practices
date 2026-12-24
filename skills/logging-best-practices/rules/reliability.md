@@ -19,9 +19,13 @@ Wrap emission in its own error handler, separate from the request's. Report fail
 import { logger } from './logger';
 
 export function emitWideEvent(event: Record<string, unknown>) {
+  // Jobs and messages have no status_code: use their outcome (see units-of-work.md)
+  const failed = event.status_code === undefined
+    ? event.outcome === 'error'
+    : Number(event.status_code) >= 500;
   try {
-    // 5xx at error level so level-based alerts fire
-    logger[Number(event.status_code) >= 500 ? 'error' : 'info'](event);
+    // Failures at error level so level-based alerts fire
+    logger[failed ? 'error' : 'info'](event);
   } catch (error) {
     // The logger itself failed, so this is the one place that bypasses it.
     // Alert on this line.

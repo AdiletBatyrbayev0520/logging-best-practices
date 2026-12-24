@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "organization": "boristane",
   "date": "2026-12-24",
   "abstract": "Logging best practices focused on wide events (canonical log lines), high cardinality data, environment context, single logger pattern, and middleware-based logging infrastructure.",
@@ -11,6 +11,7 @@
     "https://betterstack.com/community/guides/logging/logging-best-practices/",
     "https://sematext.com/blog/best-logging-practices-14-dos-and-donts-for-better-logging/",
     "https://coralogix.com/guides/application-performance-monitoring/application-logging-best-practices/",
-    "https://blog.sentry.io/logging-best-practices/"
+    "https://blog.sentry.io/logging-best-practices/",
+    "https://medium.com/@jaredhatfield/one-canonical-structured-log-record-per-unit-of-work-1f95d60aa57f"
   ]
 }

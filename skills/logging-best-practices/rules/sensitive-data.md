@@ -80,3 +80,14 @@ Pino serializers match top-level keys only. Other languages have equivalents, su
 ### Treat Logged Input as Untrusted
 
 User-controlled strings containing line breaks can forge log entries in plain-text logs. JSON encoding escapes them, which is another reason never to concatenate input into a message. Limit the length of logged input, and escape it again wherever logs are displayed as HTML.
+
+### Hash to Correlate Without Revealing
+
+To tell whether two requests carried the same large or sensitive value, log a hash of it. Use a keyed hash (HMAC with a secret key) for anything guessable: plain hashes of emails, phone numbers, or short codes are easily reversed by trying candidates.
+
+```typescript
+import { createHmac } from 'node:crypto';
+
+wideEvent.document_hash = createHmac('sha256', process.env.LOG_HASH_KEY!)
+  .update(documentText).digest('hex');
+```

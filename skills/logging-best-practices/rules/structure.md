@@ -228,3 +228,20 @@ Record event time at the source, in UTC, with at least millisecond precision. Co
 ### Log to stdout in Containers
 
 Write to stdout and let the platform collect it. Files inside a container need rotation and shipping, and disappear with the container.
+
+### Keep the Shape Flat and Predictable
+
+- Limit nesting to one level (`user.id`, `cart.total_cents`). Deeper structures are harder to index and query
+- Do not log arrays of objects: they are hidden sub-records. Log a count, or emit one event per item (see `units-of-work.md`)
+- Never build keys from data (`header_${name}`, `item_${n}`). The number of columns becomes unbounded
+
+```typescript
+wideEvent.cart = { item_count: 3 };                       // not items: [{ sku, price }, ...]
+wideEvent.flags = { name: 'new_checkout', enabled: true };  // not { [flagName]: true } for arbitrary names
+```
+
+Small maps with a fixed, known set of keys, such as your own feature flags, are fine.
+
+### Treat the Event as Write-Only
+
+Handlers add to the event but never read business data back from it. Otherwise it becomes hidden global state, and changing a log field can break behavior.

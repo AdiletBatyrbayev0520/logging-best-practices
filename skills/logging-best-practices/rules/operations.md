@@ -55,3 +55,11 @@ Alert when the error rate rises above its normal baseline, not on every error li
 ### Define Retention in Code
 
 Vendor defaults differ, from weeks to forever. Set retention in infrastructure as code, and check the regulations that apply: PCI DSS, for example, requires 12 months of audit history with the latest three months immediately available.
+
+### Split Hot and Warm Storage
+
+Keep recent events (days to weeks) in a store that is fast to query, for on-call work. Move older ones to cheap storage, such as a warehouse or object storage, for history and reporting.
+
+### Adopt Incrementally
+
+Start with one important endpoint or job. When an incident cannot be explained, add the missing field. To judge a field, ask whether it would help explain a failure at 2 AM.

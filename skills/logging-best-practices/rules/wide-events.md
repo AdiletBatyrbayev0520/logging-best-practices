@@ -149,3 +149,4 @@ One event per request is the default, not a ban on every other line. Emit a sepa
 
 - **The process may die first.** `finally` does not run on an out-of-memory kill or `SIGKILL`. For work that can crash the process, also log a small start event with the same `request_id`; a start without an end identifies the victim
 - **Audit events** have different readers, retention, and guarantees (see `what-to-log.md`)
+- **Batches of identical items** need one event per item as well (see `units-of-work.md`)

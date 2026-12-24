@@ -34,6 +34,7 @@ logging-best-practices/
     ├── operations.md     # Centralization, alerts, retention, documentation (MEDIUM)
     ├── performance.md    # Overhead, load testing, rotation (MEDIUM)
     ├── what-to-log.md    # Decisions, step outcomes, retries, audit events (HIGH)
+    ├── units-of-work.md  # Queues, jobs, batches (1 + N events) (HIGH)
     └── pitfalls.md       # Common mistakes (MEDIUM)
 ```
 
@@ -48,7 +49,8 @@ logging-best-practices/
 7. **Operating Logs** (MEDIUM) - Centralization, alerts, retention, documentation
 8. **Logging Performance** (MEDIUM) - Overhead, load testing, rotation
 9. **What to Log** (HIGH) - Decisions, step outcomes, retries, audit events
-10. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
+10. **Units of Work Beyond HTTP** (HIGH) - Queues, jobs, batches (1 + N events)
+11. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
 
 ## Reference
 

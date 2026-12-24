@@ -1,15 +1,15 @@
 ---
 name: logging-best-practices
-description: Use when writing or reviewing logging in server-side request/response code (HTTP APIs, RPC services, webhooks, serverless handlers), or when designing a service's logging strategy. Covers wide events (canonical log lines), structured context, and keeping sensitive data out of logs. Not for CLI output, browser code, tests, one-off scripts, or temporary debug prints.
+description: Use when writing or reviewing logging in server-side code (HTTP APIs, RPC services, webhooks, serverless handlers, queue consumers, scheduled jobs), or when designing a service's logging strategy. Covers wide events (canonical log lines), structured context, and keeping sensitive data out of logs. Not for CLI output, browser code, tests, one-off scripts, or temporary debug prints.
 license: MIT
 metadata:
   author: boristane
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.8.0
+Version: 1.9.0
 
 ## Purpose
 
@@ -18,7 +18,7 @@ This skill provides guidelines for implementing effective logging in application
 ## When to Apply
 
 Apply these guidelines when:
-- Writing or reviewing logging in server-side request handlers and middleware
+- Writing or reviewing logging in server-side request handlers, middleware, queue consumers, and background jobs
 - Designing logging strategy for new services
 - Setting up logging infrastructure for a service
 
@@ -127,6 +127,7 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Configure logger redaction as a backstop
 - Define safe serializers so logging a whole object cannot leak
 - Restrict access to logs and encrypt them
+- Log a keyed hash when you only need to correlate a value
 
 ### Structure (`rules/structure.md`)
 - Use a single logger throughout the codebase
@@ -138,6 +139,7 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Treat field names as a contract: add freely, rename only with a migration
 - For new schemas, start from OpenTelemetry semantic conventions; keep field types consistent
 - Keep messages constant, timestamps in UTC, and container logs on stdout
+- Keep events nearly flat: no arrays of objects, no keys built from data
 
 ### Reliable Emission (`rules/reliability.md`)
 - Wrap emission in its own error handler
@@ -170,6 +172,10 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Emit audit events separately and never sample them
 - Remove temporary investigation logs
 
+### Units of Work Beyond HTTP (`rules/units-of-work.md`)
+- Emit one event per message, job run, or webhook delivery
+- For batches, emit one summary plus one event per item, linked by ID
+
 ### Common Pitfalls (`rules/pitfalls.md`)
 - Avoid multiple log lines per request
 - Design for unknown unknowns
@@ -186,3 +192,4 @@ References:
 - [Sematext - 14 Dos and Don'ts for Better Logging](https://sematext.com/blog/best-logging-practices-14-dos-and-donts-for-better-logging/)
 - [Coralogix - Application Logging Best Practices](https://coralogix.com/guides/application-performance-monitoring/application-logging-best-practices/)
 - [Sentry - Logging Best Practices](https://blog.sentry.io/logging-best-practices/)
+- [Jared Hatfield - One Canonical Structured Log Record per Unit of Work](https://medium.com/@jaredhatfield/one-canonical-structured-log-record-per-unit-of-work-1f95d60aa57f)
