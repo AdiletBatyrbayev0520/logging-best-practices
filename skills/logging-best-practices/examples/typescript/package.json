@@ -1,0 +1,16 @@
+{
+  "name": "logging-best-practices-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc && node --test dist/test/*.test.js"
+  },
+  "dependencies": {
+    "hono": "^5.0.5",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
