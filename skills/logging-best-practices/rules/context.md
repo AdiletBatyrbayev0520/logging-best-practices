@@ -167,3 +167,17 @@ wideEvent.db = { query_count: 7, duration_ms: 41 };
 ```
 
 When charting endpoint latency, filter out 4xx responses: they fail fast and make the endpoint look healthier than it is.
+
+### Make Errors Actionable
+
+Beyond type and message, record what decides the next step:
+
+```typescript
+wideEvent.error = {
+  type: 'PaymentError',
+  code: 'card_declined',       // stable, groupable
+  retriable: false,
+  provider_code: 'insufficient_funds',
+};
+wideEvent.payment = { provider: 'stripe', attempt: 3, latency_ms: 189 };
+```

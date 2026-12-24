@@ -4,12 +4,12 @@ description: Use when writing or reviewing logging in server-side request/respon
 license: MIT
 metadata:
   author: boristane
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.2.0
+Version: 1.3.0
 
 ## Purpose
 
@@ -109,6 +109,7 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Include all relevant context
 - Connect events with request ID
 - Emit at request completion in finally block
+- With OpenTelemetry, enrich the active span and record `trace_id`
 
 ### Context (`rules/context.md`)
 - Support high cardinality fields (user_id, request_id)
@@ -116,6 +117,7 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Always include business context
 - Always include environment characteristics (commit_hash, version, region)
 - Include auth method, rate-limit state, and database time and query count
+- Give errors a stable code and a `retriable` flag
 
 ### Sensitive Data (`rules/sensitive-data.md`)
 - Allowlist fields, never spread whole objects
@@ -135,6 +137,11 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Wrap emission in its own error handler
 - Alert when emission fails
 - Archive events asynchronously, outside the request path
+
+### Sampling (`rules/sampling.md`)
+- Decide after the request completes, not at random up front
+- Always keep errors, slow requests, key customers, and active rollouts
+- Record `sample_rate` on every sampled event
 
 ### Common Pitfalls (`rules/pitfalls.md`)
 - Avoid multiple log lines per request

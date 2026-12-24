@@ -111,3 +111,21 @@ wideEvent.request_id = requestId;  // Same ID links events together
 Always emit wide events in a `finally` block or equivalent. This ensures the event is emitted with complete context regardless of success or failure.
 
 Reference: [Stripe Blog - Canonical Log Lines](https://stripe.com/blog/canonical-log-lines)
+
+### Wide Events and OpenTelemetry
+
+OpenTelemetry collects and transports telemetry. It does not decide what is worth recording: default instrumentation captures little beyond span name, duration, and status. Business context is still your job.
+
+Tracing shows how a request moved between services; a wide event explains what happened inside one. They complement each other. If the service already uses OpenTelemetry, add the context to the active span rather than maintaining two parallel records:
+
+```typescript
+import { trace } from '@opentelemetry/api';
+
+const span = trace.getActiveSpan();
+span?.setAttributes({ 'user.subscription': user.subscription, 'cart.total_cents': cart.total });
+wideEvent.trace_id = span?.spanContext().traceId;  // if you also emit a log event
+```
+
+### Store Events Where They Can Be Queried
+
+High-cardinality fields are slow and costly in systems built for string search, but cheap in columnar stores such as ClickHouse or BigQuery. If a backend charges per unique value, change the backend or the indexing, not the event.

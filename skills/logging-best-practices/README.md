@@ -30,6 +30,7 @@ logging-best-practices/
     ├── sensitive-data.md # What must never be logged (CRITICAL)
     ├── structure.md      # Single logger, middleware, JSON format (HIGH)
     ├── reliability.md    # Logging never fails a request; archive events (HIGH)
+    ├── sampling.md       # Tail sampling that keeps errors and slow requests (HIGH)
     └── pitfalls.md       # Common mistakes (MEDIUM)
 ```
 
@@ -40,7 +41,8 @@ logging-best-practices/
 3. **Sensitive Data** (CRITICAL) - Field allowlist, forbidden data, redaction backstop
 4. **Structure** (HIGH) - Single logger, middleware pattern, JSON format, consistent schema
 5. **Reliable Emission** (HIGH) - Logging never fails a request; archive events
-6. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
+6. **Sampling** (HIGH) - Tail sampling that keeps errors and slow requests
+7. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
 
 ## Reference
 
