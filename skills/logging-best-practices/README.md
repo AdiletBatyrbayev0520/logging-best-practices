@@ -31,6 +31,7 @@ logging-best-practices/
     ├── structure.md      # Single logger, middleware, JSON format (HIGH)
     ├── reliability.md    # Logging never fails a request; archive events (HIGH)
     ├── sampling.md       # Tail sampling that keeps errors and slow requests (HIGH)
+    ├── operations.md     # Centralization, alerts, retention, documentation (MEDIUM)
     └── pitfalls.md       # Common mistakes (MEDIUM)
 ```
 
@@ -42,7 +43,8 @@ logging-best-practices/
 4. **Structure** (HIGH) - Single logger, middleware pattern, JSON format, consistent schema
 5. **Reliable Emission** (HIGH) - Logging never fails a request; archive events
 6. **Sampling** (HIGH) - Tail sampling that keeps errors and slow requests
-7. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
+7. **Operating Logs** (MEDIUM) - Centralization, alerts, retention, documentation
+8. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
 
 ## Reference
 

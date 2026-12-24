@@ -4,12 +4,12 @@ description: Use when writing or reviewing logging in server-side request/respon
 license: MIT
 metadata:
   author: boristane
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.3.0
+Version: 1.4.0
 
 ## Purpose
 
@@ -132,6 +132,7 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Simplify to info and error levels
 - Never log unstructured strings
 - Treat field names as a contract: add freely, rename only with a migration
+- For new schemas, start from OpenTelemetry semantic conventions; keep field types consistent
 
 ### Reliable Emission (`rules/reliability.md`)
 - Wrap emission in its own error handler
@@ -143,6 +144,12 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Always keep errors, slow requests, key customers, and active rollouts
 - Record `sample_rate` on every sampled event
 
+### Operating Logs (`rules/operations.md`)
+- Centralize events from all services
+- Alert on errors, specific conditions, and silence
+- Set retention per category and automate deletion
+- Document fields, levels, and sensitive-data handling
+
 ### Common Pitfalls (`rules/pitfalls.md`)
 - Avoid multiple log lines per request
 - Design for unknown unknowns
@@ -152,3 +159,4 @@ References:
 - [Logging Sucks](https://loggingsucks.com)
 - [Observability Wide Events 101](https://boristane.com/blog/observability-wide-events-101/)
 - [Stripe - Canonical Log Lines](https://stripe.com/blog/canonical-log-lines)
+- [Honeycomb - Engineer's Checklist: Logging Best Practices](https://www.honeycomb.io/blog/engineers-checklist-logging-best-practices)

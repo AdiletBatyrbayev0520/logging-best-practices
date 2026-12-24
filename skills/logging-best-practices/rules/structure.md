@@ -177,6 +177,10 @@ Treat the schema as a contract. Dashboards, alerts, and people's habits depend o
 - Renaming, removing, or changing the type of a field is a breaking change: emit old and new names in parallel, migrate consumers, then drop the old one
 - Where several teams or a warehouse consume the events, formalize the contract (Protocol Buffers, JSON Schema, or a shared type)
 
+#### Prefer Standard Names
+
+For a new schema, start from the OpenTelemetry semantic conventions (`service.name`, `http.request.method`, `http.response.status_code`) rather than inventing names, so libraries and vendor tools understand them. In an existing codebase, consistency wins: keep its convention (the examples here use `snake_case`) and map names in the collector if needed. Keep types consistent too: a `user_id` that is a number in one service and a string in another breaks queries.
+
 ### Simplify Log Levels
 
 Limit yourself to two log levels: `info` and `error`. The distinction between debug, trace, warn, info, notice, and critical creates confusion without adding value.
