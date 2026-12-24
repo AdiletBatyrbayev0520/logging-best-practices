@@ -63,7 +63,7 @@ Implement wide event collection as middleware that wraps all request handlers. T
 
 ```typescript
 // middleware/wideEvent.ts
-import { logger } from '../lib/logger';
+import { emitWideEvent } from '../lib/emitWideEvent';  // see reliability.md
 
 function describeError(error: unknown) {
   return error instanceof Error
@@ -102,8 +102,7 @@ export function wideEventMiddleware() {
       throw error;
     } finally {
       wideEvent.duration_ms = Date.now() - startTime;
-      // 5xx at error level so level-based alerts fire
-      logger[Number(wideEvent.status_code) >= 500 ? 'error' : 'info'](wideEvent);
+      emitWideEvent(wideEvent);  // Picks the level, never throws
     }
   };
 }
@@ -171,6 +170,12 @@ Use consistent field names across all services. If one service uses `user_id` an
 ```
 
 Define your schema once and share it across services via a common library or documented standard.
+
+Treat the schema as a contract. Dashboards, alerts, and people's habits depend on field names:
+
+- Adding an optional field is safe
+- Renaming, removing, or changing the type of a field is a breaking change: emit old and new names in parallel, migrate consumers, then drop the old one
+- Where several teams or a warehouse consume the events, formalize the contract (Protocol Buffers, JSON Schema, or a shared type)
 
 ### Simplify Log Levels
 

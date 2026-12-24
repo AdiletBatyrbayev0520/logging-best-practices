@@ -29,6 +29,7 @@ logging-best-practices/
     ├── context.md        # Cardinality, business & environment context (CRITICAL)
     ├── sensitive-data.md # What must never be logged (CRITICAL)
     ├── structure.md      # Single logger, middleware, JSON format (HIGH)
+    ├── reliability.md    # Logging never fails a request; archive events (HIGH)
     └── pitfalls.md       # Common mistakes (MEDIUM)
 ```
 
@@ -38,7 +39,8 @@ logging-best-practices/
 2. **Context** (CRITICAL) - High cardinality, dimensionality, business context, environment characteristics
 3. **Sensitive Data** (CRITICAL) - Field allowlist, forbidden data, redaction backstop
 4. **Structure** (HIGH) - Single logger, middleware pattern, JSON format, consistent schema
-5. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
+5. **Reliable Emission** (HIGH) - Logging never fails a request; archive events
+6. **Pitfalls** (MEDIUM) - Scattered logs, unknown unknowns, missing request correlation
 
 ## Reference
 

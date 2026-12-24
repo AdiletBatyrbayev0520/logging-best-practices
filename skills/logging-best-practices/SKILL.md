@@ -4,12 +4,12 @@ description: Use when writing or reviewing logging in server-side request/respon
 license: MIT
 metadata:
   author: boristane
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.1.0
+Version: 1.2.0
 
 ## Purpose
 
@@ -115,6 +115,7 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Include high dimensionality (many fields)
 - Always include business context
 - Always include environment characteristics (commit_hash, version, region)
+- Include auth method, rate-limit state, and database time and query count
 
 ### Sensitive Data (`rules/sensitive-data.md`)
 - Allowlist fields, never spread whole objects
@@ -128,6 +129,12 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Maintain consistent schema
 - Simplify to info and error levels
 - Never log unstructured strings
+- Treat field names as a contract: add freely, rename only with a migration
+
+### Reliable Emission (`rules/reliability.md`)
+- Wrap emission in its own error handler
+- Alert when emission fails
+- Archive events asynchronously, outside the request path
 
 ### Common Pitfalls (`rules/pitfalls.md`)
 - Avoid multiple log lines per request

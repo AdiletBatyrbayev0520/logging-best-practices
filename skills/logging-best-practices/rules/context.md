@@ -155,3 +155,15 @@ const wideEvent = {
 - **environment**: Distinguish production from staging issues
 
 Add this context once, in the logger's base config at service startup (see `structure.md`). The logger then includes it in every wide event. Do not also add it in middleware: the keys would appear twice in the emitted JSON.
+
+### Include Operational Telemetry
+
+Record where the time went and which limits applied. These fields answer most "why was it slow or rejected?" questions without joining other logs.
+
+```typescript
+wideEvent.auth = { method: 'api_key', key_id: 'key_123' };  // the key's ID, never the key
+wideEvent.rate_limit = { allowed: true, quota: 100, remaining: 12 };
+wideEvent.db = { query_count: 7, duration_ms: 41 };
+```
+
+When charting endpoint latency, filter out 4xx responses: they fail fast and make the endpoint look healthier than it is.
