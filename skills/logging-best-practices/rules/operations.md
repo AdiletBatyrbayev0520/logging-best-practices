@@ -39,3 +39,11 @@ Use metrics for continuous signals (request rate, error rate, latency) and the a
 ### Review Regularly
 
 Tie logging to the goals of the service, and revisit it: remove events nobody queries and add the fields that were missing in recent incidents.
+
+### Audit Access and Retention
+
+Policies drift. Periodically check who can still read the logs, whether old data is really being deleted, and whether sensitive fields have appeared.
+
+### Share the Practice
+
+Include logging in code review: does a new endpoint enrich the wide event, and does it follow the schema and the sensitive-data rules?

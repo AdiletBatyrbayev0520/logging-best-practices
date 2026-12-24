@@ -39,3 +39,7 @@ event.sample_rate = rate;
 - Start without sampling. Add it when volume or cost calls for it
 - Never sample audit events
 - This decides per service. To keep or drop a whole distributed trace together, sample in a collector that sees all of its spans
+
+### Adapt the Rate to Load
+
+A fixed baseline rate keeps too little at night and too much during a spike. Where traffic varies widely, lower the baseline as volume rises, for example by targeting a fixed number of kept healthy events per second. Keep the always-keep rules unchanged, and record the actual rate in `sample_rate`.

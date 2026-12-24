@@ -4,12 +4,12 @@ description: Use when writing or reviewing logging in server-side request/respon
 license: MIT
 metadata:
   author: boristane
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.5.0
+Version: 1.6.0
 
 ## Purpose
 
@@ -152,10 +152,13 @@ Use middleware to handle wide event infrastructure (timing, status, errors, emis
 - Set retention per category and automate deletion
 - Document fields, levels, and sensitive-data handling
 - Use metrics for trends and alerts, events for the cause
+- Periodically audit access and actual deletion
+- Check logging in code review
 
 ### Logging Performance (`rules/performance.md`)
 - Load-test with production logging enabled
 - Rotate log files and limit repeated errors during storms
+- Monitor log volume, dropped events, and logging time
 
 ### Common Pitfalls (`rules/pitfalls.md`)
 - Avoid multiple log lines per request
@@ -168,3 +171,4 @@ References:
 - [Stripe - Canonical Log Lines](https://stripe.com/blog/canonical-log-lines)
 - [Honeycomb - Engineer's Checklist: Logging Best Practices](https://www.honeycomb.io/blog/engineers-checklist-logging-best-practices)
 - [Better Stack - Logging Best Practices](https://betterstack.com/community/guides/logging/logging-best-practices/)
+- [Sematext - 14 Dos and Don'ts for Better Logging](https://sematext.com/blog/best-logging-practices-14-dos-and-donts-for-better-logging/)
