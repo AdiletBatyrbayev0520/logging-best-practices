@@ -1,15 +1,15 @@
 ---
 name: logging-best-practices
-description: Logging best practices focused on wide events (canonical log lines) for powerful debugging and analytics
+description: Use when writing or reviewing logging in server-side request/response code (HTTP APIs, RPC services, webhooks, serverless handlers), or when designing a service's logging strategy. Covers wide events (canonical log lines), structured context, and keeping sensitive data out of logs. Not for CLI output, browser code, tests, one-off scripts, or temporary debug prints.
 license: MIT
 metadata:
   author: boristane
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Logging Best Practices Skill
 
-Version: 1.0.0
+Version: 1.1.0
 
 ## Purpose
 
@@ -18,10 +18,11 @@ This skill provides guidelines for implementing effective logging in application
 ## When to Apply
 
 Apply these guidelines when:
-- Writing or reviewing logging code
-- Adding console.log, logger.info, or similar
+- Writing or reviewing logging in server-side request handlers and middleware
 - Designing logging strategy for new services
-- Setting up logging infrastructure
+- Setting up logging infrastructure for a service
+
+Do not apply them to CLI output, browser code, tests, one-off scripts, training jobs, or temporary debug prints that will be removed before commit.
 
 ## Core Principles
 
@@ -30,10 +31,11 @@ Apply these guidelines when:
 Emit **one context-rich event per request per service**. Instead of scattering log lines throughout your handler, consolidate everything into a single structured event emitted at request completion.
 
 ```typescript
+const startTime = Date.now();
 const wideEvent: Record<string, unknown> = {
   method: 'POST',
   path: '/checkout',
-  requestId: c.get('requestId'),
+  request_id: c.get('requestId'),
   timestamp: new Date().toISOString(),
 };
 
@@ -54,7 +56,7 @@ try {
   throw error;
 } finally {
   wideEvent.duration_ms = Date.now() - startTime;
-  logger.info(wideEvent);
+  logger[Number(wideEvent.status_code) >= 500 ? 'error' : 'info'](wideEvent);
 }
 ```
 
@@ -70,19 +72,24 @@ Always include business context: user subscription tier, cart value, feature fla
 
 Include environment and deployment info in every event: commit hash, service version, region, instance ID. This enables correlating issues with deployments and identifying region-specific problems.
 
-### 5. Single Logger (HIGH)
+### 5. Sensitive Data (CRITICAL)
 
-Use one logger instance configured at startup and import it everywhere. This ensures consistent formatting and automatic environment context.
+Add fields from an explicit allowlist. Never log credentials, tokens, emails, phone numbers, payment data, request/response bodies, or LLM prompts. Log IDs, sizes, counts, and categories instead, and configure logger redaction as a second line of defense.
 
-### 6. Middleware Pattern (HIGH)
+### 6. Single Logger (HIGH)
 
-Use middleware to handle wide event infrastructure (timing, status, environment, emission). Handlers should only add business context.
+Use one logger instance configured at startup and import it everywhere. This ensures consistent formatting. Put environment fields in the logger's base config only, so they are not duplicated in each event.
 
-### 7. Structure & Consistency (HIGH)
+### 7. Middleware Pattern (HIGH)
+
+Use middleware to handle wide event infrastructure (timing, status, errors, emission). Handlers should only add business context.
+
+### 8. Structure & Consistency (HIGH)
 
 - Use JSON format consistently
 - Maintain consistent field names across services
-- Simplify to two log levels: `info` and `error`
+- Simplify to two log levels: `info` and `error`; emit 5xx events at `error`
+- Pass the event object to the logger, never `JSON.stringify(event)`
 - Never log unstructured strings
 
 ## Anti-Patterns to Avoid
@@ -93,6 +100,7 @@ Use middleware to handle wide event infrastructure (timing, status, environment,
 4. **Missing business context**: Logging technical details without user/business data
 5. **Unstructured strings**: `console.log('something happened')` instead of structured data
 6. **Inconsistent schemas**: Different field names across services
+7. **Sensitive data in events**: Emails, tokens, bodies, or whole objects such as `wideEvent.user = user`
 
 ## Guidelines
 
@@ -107,6 +115,11 @@ Use middleware to handle wide event infrastructure (timing, status, environment,
 - Include high dimensionality (many fields)
 - Always include business context
 - Always include environment characteristics (commit_hash, version, region)
+
+### Sensitive Data (`rules/sensitive-data.md`)
+- Allowlist fields, never spread whole objects
+- Never log secrets, direct identifiers, or user content
+- Configure logger redaction as a backstop
 
 ### Structure (`rules/structure.md`)
 - Use a single logger throughout the codebase

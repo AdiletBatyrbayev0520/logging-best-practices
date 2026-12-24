@@ -48,7 +48,7 @@ app.post('/articles', async (c) => {
     method: 'POST',
     path: '/articles',
     service: 'articles',
-    requestId: c.get('requestId'),
+    request_id: c.get('requestId'),
   };
 
   try {
@@ -63,7 +63,6 @@ app.post('/articles', async (c) => {
     const article = await database.saveArticle({ ...body, ownerId: user.id });
     wideEvent.article = {
       id: article.id,
-      title: article.title,
       published: article.published,
     };
 
@@ -81,7 +80,8 @@ app.post('/articles', async (c) => {
   } finally {
     wideEvent.duration_ms = Date.now() - startTime;
     wideEvent.timestamp = new Date().toISOString();
-    logger.info(JSON.stringify(wideEvent));
+    // Pass the object: a JSON.stringify'd event becomes one unqueryable string
+    logger[Number(wideEvent.status_code) >= 500 ? 'error' : 'info'](wideEvent);
   }
 });
 // Single event with all context - queryable by any field
@@ -94,7 +94,7 @@ Every wide event must include a unique request ID that is propagated across all 
 ```typescript
 // Service A - generate and propagate
 const requestId = c.get('requestId') || crypto.randomUUID();
-wideEvent.requestId = requestId;
+wideEvent.request_id = requestId;
 
 await fetch('http://downstream-service/endpoint', {
   headers: { 'x-request-id': requestId },
@@ -103,7 +103,7 @@ await fetch('http://downstream-service/endpoint', {
 
 // Service B - extract and use
 const requestId = c.req.header('x-request-id');
-wideEvent.requestId = requestId;  // Same ID links events together
+wideEvent.request_id = requestId;  // Same ID links events together
 ```
 
 ### Emit in Finally Block

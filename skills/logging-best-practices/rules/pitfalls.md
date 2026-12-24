@@ -39,7 +39,7 @@ app.post('/checkout', async (c) => {
 const wideEvent = {
   method: 'POST',
   path: '/checkout',
-  user: { id: user.id, email: user.email },
+  user: { id: user.id, subscription: user.subscription },  // no email: see sensitive-data.md
   cart: { item_count: cart.items.length, total: cart.total },
   payment: { status: payment.status, order_id: payment.orderId },
   status_code: 200,

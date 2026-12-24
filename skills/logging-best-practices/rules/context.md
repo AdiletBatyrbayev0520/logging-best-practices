@@ -27,7 +27,7 @@ const wideEvent = {
   // Request context
   method: 'POST',
   path: '/checkout',
-  requestId: 'req_abc123',
+  request_id: 'req_abc123',
 
   // Infrastructure
   service: 'checkout-service',
@@ -75,7 +75,7 @@ Include business-specific context, not just technical details. User subscription
 
 ```typescript
 const wideEvent = {
-  requestId: 'req_123',
+  request_id: 'req_123',
   method: 'POST',
   path: '/checkout',
   status_code: 500,
@@ -154,4 +154,4 @@ const wideEvent = {
 - **version**: Track issues across service versions
 - **environment**: Distinguish production from staging issues
 
-This environment context should be added once at service startup and automatically included in every wide event via middleware.
+Add this context once, in the logger's base config at service startup (see `structure.md`). The logger then includes it in every wide event. Do not also add it in middleware: the keys would appear twice in the emitted JSON.

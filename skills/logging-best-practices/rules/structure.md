@@ -31,7 +31,10 @@ export const logger = pino({
     commit_hash: process.env.COMMIT_SHA,
     region: process.env.AWS_REGION,
     environment: process.env.NODE_ENV,
+    instance_id: process.env.HOSTNAME,
   },
+  // Backstop only: see sensitive-data.md
+  redact: ['password', 'token', 'email', '*.password', '*.token', '*.email'],
 });
 
 // Usage everywhere else - just import
@@ -62,28 +65,23 @@ Implement wide event collection as middleware that wraps all request handlers. T
 // middleware/wideEvent.ts
 import { logger } from '../lib/logger';
 
-// Capture environment once at startup
-const envContext = {
-  service: process.env.SERVICE_NAME,
-  version: process.env.SERVICE_VERSION,
-  commit_hash: process.env.COMMIT_SHA,
-  region: process.env.AWS_REGION,
-  environment: process.env.NODE_ENV,
-  instance_id: process.env.HOSTNAME,
-};
+function describeError(error: unknown) {
+  return error instanceof Error
+    ? { type: error.name, message: error.message }
+    : { type: 'NonError', message: String(error) };
+}
 
 export function wideEventMiddleware() {
   return async (c: Context, next: Next) => {
     const startTime = Date.now();
 
-    // Initialize event with standard fields + environment
+    // Standard fields only: the logger's base config adds the environment
     const wideEvent: Record<string, unknown> = {
       request_id: c.get('requestId') || crypto.randomUUID(),
       timestamp: new Date().toISOString(),
       method: c.req.method,
       path: c.req.path,
       user_agent: c.req.header('user-agent'),
-      ...envContext,  // Environment automatically included
     };
 
     // Make event accessible to handlers for enrichment
@@ -93,17 +91,19 @@ export function wideEventMiddleware() {
       await next();
       wideEvent.status_code = c.res.status;
       wideEvent.outcome = c.res.status < 400 ? 'success' : 'error';
+      // Hono catches handler errors itself, so next() does not throw them.
+      // It exposes them on c.error instead.
+      if (c.error) wideEvent.error = describeError(c.error);
     } catch (error) {
+      // Fallback for frameworks where next() rejects
       wideEvent.status_code = 500;
       wideEvent.outcome = 'error';
-      wideEvent.error = {
-        type: error.name,
-        message: error.message,
-      };
+      wideEvent.error = describeError(error);
       throw error;
     } finally {
       wideEvent.duration_ms = Date.now() - startTime;
-      logger.info(wideEvent);  // Uses the single logger
+      // 5xx at error level so level-based alerts fire
+      logger[Number(wideEvent.status_code) >= 500 ? 'error' : 'info'](wideEvent);
     }
   };
 }
@@ -119,7 +119,7 @@ app.post('/checkout', async (c) => {
   const wideEvent = c.get('wideEvent');
   const user = c.get('user');
 
-  // Add business context - environment already included by middleware
+  // Add business context - environment already included by the logger
   wideEvent.user = { id: user.id, subscription: user.subscription };
 
   const cart = await getCart(user.id);
@@ -130,7 +130,8 @@ app.post('/checkout', async (c) => {
 
   return c.json(order, 201);
 });
-// Middleware handles: timing, status, environment, emission
+// Logger handles: environment
+// Middleware handles: timing, status, errors, emission
 // Handler handles: business context only
 ```
 
@@ -142,15 +143,16 @@ Use JSON as your logging format. JSON is universally supported, enables nested o
 const wideEvent = {
   timestamp: '2024-09-08T06:14:05.680Z',
   service: 'articles',
-  requestId: 'req_abc123',
+  request_id: 'req_abc123',
   message: 'Article created',
   user: { id: 'user_123', subscription: 'premium' },
-  article: { id: 'article_456', title: 'My Post' },
+  article: { id: 'article_456', published: true },
   duration_ms: 268,
   status_code: 201,
 };
 
-// Emit as single-line JSON
+// Pass the object itself: the logger serializes it to single-line JSON.
+// logger.info(JSON.stringify(wideEvent)) would nest it as a string in `msg`.
 logger.info(wideEvent);
 ```
 
@@ -174,8 +176,8 @@ Define your schema once and share it across services via a common library or doc
 
 Limit yourself to two log levels: `info` and `error`. The distinction between debug, trace, warn, info, notice, and critical creates confusion without adding value.
 
-- **INFO**: Normal operations, all wide events
-- **ERROR**: Unexpected failures that need attention
+- **INFO**: Wide events for successful requests and client errors (4xx)
+- **ERROR**: Wide events for server failures (5xx) and other unexpected failures
 
 If you find yourself wanting debug logs, add that context to your wide event instead.
 
